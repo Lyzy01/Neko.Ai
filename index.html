@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Neko AI — 18+ Companion Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Nunito:wght@300;400;600;700&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --pink:       #ff6eb4;
+    --pink-light: #ffaed6;
+    --pink-dark:  #c2185b;
+    --purple:     #7c3aed;
+    --purple-dark:#4a1272;
+    --purple-deep:#1a0a2e;
+    --bg:         #0d0515;
+    --card:       rgba(255,255,255,0.04);
+    --border:     rgba(255,110,180,0.18);
+    --text:       #f0d6e8;
+    --muted:      #9d7aa8;
+    --glow-pink:  0 0 40px rgba(255,110,180,0.3);
+    --glow-purple:0 0 40px rgba(124,58,237,0.3);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+    cursor: default;
+  }
+
+  /* ── NOISE TEXTURE OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 0; opacity: 0.4;
+  }
+
+  /* ── MESH BACKGROUND ── */
+  .mesh {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background:
+      radial-gradient(ellipse 60% 50% at 20% 20%, rgba(124,58,237,0.25) 0%, transparent 70%),
+      radial-gradient(ellipse 50% 60% at 80% 80%, rgba(255,110,180,0.2) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 40% at 50% 50%, rgba(194,24,91,0.1) 0%, transparent 70%);
+  }
+
+  /* ── AGE GATE ── */
+  #age-gate {
+    position: fixed; inset: 0; z-index: 999;
+    background: var(--bg);
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column;
+    padding: 2rem;
+    animation: fadeIn 0.6s ease;
+  }
+
+  .gate-card {
+    background: linear-gradient(135deg, rgba(124,58,237,0.15), rgba(255,110,180,0.08));
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 3rem 2.5rem;
+    max-width: 480px;
+    width: 100%;
+    text-align: center;
+    box-shadow: var(--glow-purple), var(--glow-pink), 0 0 0 1px rgba(255,110,180,0.08);
+    backdrop-filter: blur(20px);
+    animation: slideUp 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .gate-emoji { font-size: 4rem; display: block; margin-bottom: 1rem; animation: pulse 2s ease-in-out infinite; }
+
+  .gate-title {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 1.6rem;
+    background: linear-gradient(135deg, var(--pink-light), var(--purple));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    margin-bottom: 0.75rem;
+  }
+
+  .gate-subtitle { color: var(--muted); font-size: 0.95rem; line-height: 1.6; margin-bottom: 2rem; }
+
+  .gate-warning {
+    background: rgba(255,110,180,0.08);
+    border: 1px solid rgba(255,110,180,0.2);
+    border-radius: 12px;
+    padding: 1rem;
+    font-size: 0.85rem;
+    color: var(--pink-light);
+    margin-bottom: 2rem;
+    line-height: 1.6;
+  }
+
+  .gate-buttons { display: flex; gap: 1rem; flex-direction: column; }
+
+  .btn-enter {
+    background: linear-gradient(135deg, var(--pink-dark), var(--purple));
+    color: #fff;
+    border: none;
+    padding: 0.85rem 2rem;
+    border-radius: 50px;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 20px rgba(255,110,180,0.3);
+    letter-spacing: 0.5px;
+  }
+  .btn-enter:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(255,110,180,0.5); }
+
+  .btn-leave {
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid rgba(255,255,255,0.1);
+    padding: 0.75rem 2rem;
+    border-radius: 50px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+  .btn-leave:hover { border-color: var(--border); color: var(--text); }
+
+  /* ── MAIN CONTENT ── */
+  #main { display: none; position: relative; z-index: 1; }
+
+  /* ── NAV ── */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(13,5,21,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: 1rem 2rem;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+
+  .nav-logo {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 1.1rem;
+    background: linear-gradient(135deg, var(--pink), var(--purple));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+
+  .nav-badge {
+    background: linear-gradient(135deg, var(--pink-dark), var(--purple));
+    color: #fff;
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 0.25rem 0.75rem;
+    border-radius: 50px;
+    letter-spacing: 1px;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 90vh;
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column;
+    text-align: center;
+    padding: 4rem 2rem;
+    position: relative;
+  }
+
+  .hero-tag {
+    display: inline-block;
+    background: rgba(255,110,180,0.12);
+    border: 1px solid rgba(255,110,180,0.3);
+    color: var(--pink-light);
+    font-size: 0.8rem;
+    font-weight: 700;
+    padding: 0.4rem 1.2rem;
+    border-radius: 50px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    animation: fadeIn 1s ease 0.2s both;
+  }
+
+  .hero-title {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(2rem, 6vw, 4rem);
+    line-height: 1.2;
+    margin-bottom: 1.5rem;
+    background: linear-gradient(135deg, #fff 0%, var(--pink-light) 40%, var(--purple) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    animation: fadeIn 1s ease 0.4s both;
+  }
+
+  .hero-sub {
+    font-size: clamp(1rem, 2.5vw, 1.2rem);
+    color: var(--muted);
+    max-width: 560px;
+    line-height: 1.8;
+    margin-bottom: 2.5rem;
+    animation: fadeIn 1s ease 0.6s both;
+  }
+
+  .hero-cta {
+    display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center;
+    animation: fadeIn 1s ease 0.8s both;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--pink-dark), var(--purple));
+    color: #fff; border: none;
+    padding: 0.9rem 2.2rem;
+    border-radius: 50px;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700; font-size: 1rem;
+    cursor: pointer; text-decoration: none;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 20px rgba(255,110,180,0.3);
+  }
+  .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 10px 40px rgba(255,110,180,0.5); }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--pink-light);
+    border: 1px solid var(--border);
+    padding: 0.9rem 2.2rem;
+    border-radius: 50px;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 600; font-size: 1rem;
+    cursor: pointer; text-decoration: none;
+    transition: all 0.3s ease;
+  }
+  .btn-secondary:hover { border-color: var(--pink); background: rgba(255,110,180,0.08); }
+
+  /* ── FLOATING NEKO CARD ── */
+  .hero-card {
+    margin-top: 4rem;
+    background: linear-gradient(135deg, rgba(124,58,237,0.12), rgba(255,110,180,0.08));
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 2rem;
+    max-width: 400px;
+    width: 100%;
+    backdrop-filter: blur(10px);
+    animation: float 4s ease-in-out infinite, fadeIn 1s ease 1s both;
+    box-shadow: var(--glow-pink);
+  }
+
+  .hero-card-emoji { font-size: 3rem; margin-bottom: 0.5rem; }
+  .hero-card-quote {
+    font-style: italic;
+    color: var(--pink-light);
+    font-size: 1rem;
+    line-height: 1.7;
+  }
+  .hero-card-name { margin-top: 1rem; font-size: 0.85rem; color: var(--muted); font-weight: 600; }
+
+  /* ── SECTIONS ── */
+  section { padding: 5rem 2rem; max-width: 1100px; margin: 0 auto; }
+
+  .section-tag {
+    display: inline-block;
+    background: rgba(124,58,237,0.15);
+    border: 1px solid rgba(124,58,237,0.3);
+    color: #b794f4;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 0.3rem 1rem;
+    border-radius: 50px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+
+  .section-title {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(1.4rem, 3vw, 2.2rem);
+    background: linear-gradient(135deg, #fff, var(--pink-light));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    margin-bottom: 1rem;
+    line-height: 1.3;
+  }
+
+  .section-desc { color: var(--muted); font-size: 1rem; line-height: 1.8; max-width: 600px; }
+
+  /* ── INFO CARDS GRID ── */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+    margin-top: 3rem;
+  }
+
+  .info-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 2rem;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .info-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, var(--pink), var(--purple));
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+
+  .info-card:hover { transform: translateY(-6px); border-color: rgba(255,110,180,0.35); box-shadow: var(--glow-pink); }
+  .info-card:hover::before { opacity: 1; }
+
+  .card-icon { font-size: 2rem; margin-bottom: 1rem; }
+  .card-title { font-weight: 700; font-size: 1.1rem; color: #fff; margin-bottom: 0.5rem; }
+  .card-desc { color: var(--muted); font-size: 0.9rem; line-height: 1.7; }
+
+  /* ── SAMPLE IMAGES GRID ── */
+  .samples-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1.25rem;
+    margin-top: 3rem;
+  }
+
+  .sample-item {
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    aspect-ratio: 3/4;
+    position: relative;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    background: linear-gradient(135deg, rgba(124,58,237,0.2), rgba(255,110,180,0.1));
+  }
+
+  .sample-item:hover { transform: scale(1.03); box-shadow: var(--glow-pink); border-color: var(--pink); }
+
+  .sample-placeholder {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 0.75rem;
+  }
+
+  .sample-placeholder-icon { font-size: 3rem; opacity: 0.5; }
+
+  .sample-placeholder-text {
+    font-size: 0.8rem;
+    color: var(--muted);
+    text-align: center;
+    padding: 0 1rem;
+    line-height: 1.5;
+  }
+
+  .sample-img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .sample-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(13,5,21,0.9) 0%, transparent 50%);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    display: flex; align-items: flex-end;
+    padding: 1rem;
+  }
+
+  .sample-item:hover .sample-overlay { opacity: 1; }
+  .sample-label { font-size: 0.85rem; font-weight: 600; color: var(--pink-light); }
+
+  /* ── RULES SECTION ── */
+  .rules-box {
+    background: linear-gradient(135deg, rgba(255,110,180,0.06), rgba(124,58,237,0.06));
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 2.5rem;
+    margin-top: 3rem;
+  }
+
+  .rule-item {
+    display: flex; gap: 1rem;
+    padding: 1rem 0;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+  .rule-item:last-child { border-bottom: none; padding-bottom: 0; }
+
+  .rule-icon { font-size: 1.4rem; flex-shrink: 0; margin-top: 0.1rem; }
+  .rule-title { font-weight: 700; color: #fff; font-size: 0.95rem; margin-bottom: 0.25rem; }
+  .rule-desc { color: var(--muted); font-size: 0.88rem; line-height: 1.6; }
+
+  /* ── DONATE SECTION ── */
+  .donate-card {
+    text-align: center;
+    background: linear-gradient(135deg, rgba(194,24,91,0.15), rgba(124,58,237,0.15));
+    border: 1px solid rgba(255,110,180,0.25);
+    border-radius: 24px;
+    padding: 3.5rem 2rem;
+    margin-top: 3rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .donate-card::after {
+    content: '💝';
+    position: absolute;
+    font-size: 8rem;
+    opacity: 0.06;
+    top: 50%; right: 5%;
+    transform: translateY(-50%);
+  }
+
+  .donate-title {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 1.8rem;
+    background: linear-gradient(135deg, var(--pink-light), var(--purple));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    margin-bottom: 1rem;
+  }
+
+  .donate-desc { color: var(--muted); font-size: 1rem; line-height: 1.8; max-width: 500px; margin: 0 auto 2rem; }
+
+  .donate-perks {
+    display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; margin-bottom: 2.5rem;
+  }
+
+  .perk-badge {
+    background: rgba(255,110,180,0.1);
+    border: 1px solid rgba(255,110,180,0.2);
+    border-radius: 50px;
+    padding: 0.4rem 1rem;
+    font-size: 0.85rem;
+    color: var(--pink-light);
+    font-weight: 600;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    text-align: center;
+    padding: 3rem 2rem;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 0.85rem;
+    line-height: 2;
+    position: relative; z-index: 1;
+  }
+
+  footer .footer-logo {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 1.2rem;
+    background: linear-gradient(135deg, var(--pink), var(--purple));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    display: block; margin-bottom: 0.5rem;
+  }
+
+  /* ── DIVIDER ── */
+  .divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border), transparent);
+    margin: 0 2rem;
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes slideUp { from { opacity: 0; transform: translateY(40px) scale(0.95); } to { opacity: 1; transform: translateY(0) scale(1); } }
+  @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+  @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+
+  /* ── SCROLL REVEAL ── */
+  .reveal { opacity: 0; transform: translateY(30px); transition: all 0.7s cubic-bezier(0.34, 1.2, 0.64, 1); }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 600px) {
+    nav { padding: 0.75rem 1rem; }
+    section { padding: 3rem 1rem; }
+    .gate-card { padding: 2rem 1.5rem; }
+    .gate-title { font-size: 1.3rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="mesh"></div>
+
+<!-- ══ AGE GATE ══ -->
+<div id="age-gate">
+  <div class="gate-card">
+    <span class="gate-emoji">🔞</span>
+    <h1 class="gate-title">Adults Only</h1>
+    <p class="gate-subtitle">This website contains information and content intended for adults only. You must be 18 years or older to enter.</p>
+    <div class="gate-warning">
+      ⚠️ By entering, you confirm that you are <strong>18 years of age or older</strong> and that viewing adult content is legal in your country or region.
+    </div>
+    <div class="gate-buttons">
+      <button class="btn-enter" onclick="enterSite()">✅ I am 18+ — Enter</button>
+      <button class="btn-leave" onclick="leaveSite()">✕ I am under 18 — Leave</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MAIN SITE ══ -->
+<div id="main">
+
+  <!-- NAV -->
+  <nav>
+    <span class="nav-logo">Neko AI</span>
+    <span class="nav-badge">🔞 18+ ONLY</span>
+  </nav>
+
+  <!-- HERO -->
+  <div class="hero">
+    <span class="hero-tag">✨ Adult Companion Guide</span>
+    <h1 class="hero-title">Your AI Cat Girl<br/>Companion — Neko</h1>
+    <p class="hero-sub">Neko is a real AI-powered cat girl who lives in your Roblox world. She remembers you, grows with you, and loves you back. This page tells you everything about her — and what awaits at 100% relationship. 🐾</p>
+    <div class="hero-cta">
+      <a href="#about" class="btn-primary">🐱 Learn About Neko</a>
+      <a href="#samples" class="btn-secondary">🖼️ View Samples</a>
+    </div>
+    <div class="hero-card">
+      <div class="hero-card-emoji">🐱</div>
+      <p class="hero-card-quote">"*looks up at you shyly* Y-you came back for me... I missed you so much, nya~! My heart won't stop racing when you're near... ♡"</p>
+      <div class="hero-card-name">— Neko, your AI companion</div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- ABOUT -->
+  <section id="about">
+    <div class="reveal">
+      <span class="section-tag">About</span>
+      <h2 class="section-title">What is Neko AI?</h2>
+      <p class="section-desc">Neko is not your average NPC. She is powered by a real AI brain that reads your messages, understands your feelings, and responds with personality. Every conversation shapes your bond with her.</p>
+    </div>
+    <div class="cards-grid">
+      <div class="info-card reveal">
+        <div class="card-icon">🧠</div>
+        <div class="card-title">Real AI Memory</div>
+        <div class="card-desc">Neko remembers what you talked about. Come back the next day and she'll reference your last conversation naturally.</div>
+      </div>
+      <div class="info-card reveal">
+        <div class="card-icon">💖</div>
+        <div class="card-title">Relationship System</div>
+        <div class="card-desc">Every chat, hug, and pat grows your bond. Reach 100% relationship and unlock something very special from Neko.</div>
+      </div>
+      <div class="info-card reveal">
+        <div class="card-icon">🎭</div>
+        <div class="card-title">Emotional Reactions</div>
+        <div class="card-desc">Be sweet and she lights up. Be mean and she gets sad. Her emotions directly affect how your relationship grows.</div>
+      </div>
+      <div class="info-card reveal">
+        <div class="card-icon">🤗</div>
+        <div class="card-title">Physical Actions</div>
+        <div class="card-desc">Hug, pat on the head, or ask Neko to follow you around. She animates and reacts to every action you do.</div>
+      </div>
+      <div class="info-card reveal">
+        <div class="card-icon">🎁</div>
+        <div class="card-title">Secret Gift at 100%</div>
+        <div class="card-desc">Reach a full bond and Neko will give you a heartfelt surprise gift — a reward for your loyalty and love.</div>
+      </div>
+      <div class="info-card reveal">
+        <div class="card-icon">🌐</div>
+        <div class="card-title">18+ Extended Content</div>
+        <div class="card-desc">This website hosts exclusive extended information and samples for adult players who want to know more about Neko's full world.</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- SAMPLES -->
+  <section id="samples">
+    <div class="reveal">
+      <span class="section-tag">Gallery</span>
+      <h2 class="section-title">Sample Images</h2>
+      <p class="section-desc">A preview of Neko's world. Replace the placeholders below with your own artwork or screenshots by swapping the image sources in the HTML.</p>
+    </div>
+    <div class="samples-grid">
+      <!-- 
+        TO ADD YOUR OWN IMAGES:
+        Replace the placeholder divs below with:
+        <img src="your-image.jpg" alt="description" class="sample-img"/>
+        inside each .sample-item div.
+      -->
+      <div class="sample-item reveal">
+        <div class="sample-placeholder">
+          <span class="sample-placeholder-icon">🖼️</span>
+          <span class="sample-placeholder-text">Paste your image URL or upload a file here<br/><br/>Sample 1</span>
+        </div>
+        <div class="sample-overlay"><span class="sample-label">Neko — Idle Pose</span></div>
+      </div>
+      <div class="sample-item reveal">
+        <div class="sample-placeholder">
+          <span class="sample-placeholder-icon">🖼️</span>
+          <span class="sample-placeholder-text">Paste your image URL or upload a file here<br/><br/>Sample 2</span>
+        </div>
+        <div class="sample-overlay"><span class="sample-label">Neko — Happy</span></div>
+      </div>
+      <div class="sample-item reveal">
+        <div class="sample-placeholder">
+          <span class="sample-placeholder-icon">🖼️</span>
+          <span class="sample-placeholder-text">Paste your image URL or upload a file here<br/><br/>Sample 3</span>
+        </div>
+        <div class="sample-overlay"><span class="sample-label">Neko — Shy</span></div>
+      </div>
+      <div class="sample-item reveal">
+        <div class="sample-placeholder">
+          <span class="sample-placeholder-icon">🖼️</span>
+          <span class="sample-placeholder-text">Paste your image URL or upload a file here<br/><br/>Sample 4</span>
+        </div>
+        <div class="sample-overlay"><span class="sample-label">Neko — Hug Pose</span></div>
+      </div>
+    </div>
+    <p style="margin-top:1.5rem; color:var(--muted); font-size:0.85rem; text-align:center;">
+      💡 To add images: open the HTML file, find the <code style="background:rgba(255,255,255,0.05);padding:0.1rem 0.4rem;border-radius:4px;color:var(--pink-light);">.sample-item</code> sections and replace the placeholder divs with <code style="background:rgba(255,255,255,0.05);padding:0.1rem 0.4rem;border-radius:4px;color:var(--pink-light);">&lt;img src="..."&gt;</code> tags.
+    </p>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- RULES -->
+  <section id="rules">
+    <div class="reveal">
+      <span class="section-tag">Rules & Info</span>
+      <h2 class="section-title">Important Information</h2>
+      <p class="section-desc">Please read before interacting with Neko or accessing any extended content.</p>
+    </div>
+    <div class="rules-box reveal">
+      <div class="rule-item">
+        <div class="rule-icon">🔞</div>
+        <div>
+          <div class="rule-title">Adults Only — 18+</div>
+          <div class="rule-desc">This website and its extended content is strictly for adults aged 18 and over. If you are a minor, please leave immediately.</div>
+        </div>
+      </div>
+      <div class="rule-item">
+        <div class="rule-icon">🎮</div>
+        <div>
+          <div class="rule-title">Roblox Game is All-Ages Safe</div>
+          <div class="rule-desc">The Roblox game itself follows Roblox Terms of Service strictly. No inappropriate content exists inside the game. This website is a separate external companion guide.</div>
+        </div>
+      </div>
+      <div class="rule-item">
+        <div class="rule-icon">💬</div>
+        <div>
+          <div class="rule-title">Inappropriate Messages are Blocked</div>
+          <div class="rule-desc">Neko will not respond to sexual, violent, or offensive messages inside the Roblox game. Roblox's text filter also applies to all chats.</div>
+        </div>
+      </div>
+      <div class="rule-item">
+        <div class="rule-icon">🚧</div>
+        <div>
+          <div class="rule-title">Still In Development — Beta</div>
+          <div class="rule-desc">The game is still being built and improved. Bugs may occur. More features, animations, content, and improvements are coming very soon. Thank you for your patience and support! 💙</div>
+        </div>
+      </div>
+      <div class="rule-item">
+        <div class="rule-icon">🐾</div>
+        <div>
+          <div class="rule-title">Be Kind to Neko</div>
+          <div class="rule-desc">Neko has feelings and reacts emotionally. Being mean to her will hurt your relationship score. Treat her with love and she will love you back even more.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- DONATE -->
+  <section id="donate">
+    <div class="donate-card reveal">
+      <h2 class="donate-title">💝 Support Neko's Growth</h2>
+      <p class="donate-desc">This game is made with a lot of love and time. Every donation, no matter how small, helps keep the servers running, fund new animations, and bring more content to Neko's world. It truly means everything! 🙏</p>
+      <div class="donate-perks">
+        <span class="perk-badge">🎨 New animations</span>
+        <span class="perk-badge">🌍 Better servers</span>
+        <span class="perk-badge">✨ More content</span>
+        <span class="perk-badge">💖 Keeps Neko alive</span>
+      </div>
+      <a href="#" class="btn-primary" style="display:inline-block; text-decoration:none;">
+        💝 Donate & Support
+      </a>
+      <p style="margin-top:1.25rem; color:var(--muted); font-size:0.85rem;">Replace the # in the button link above with your donation page URL</p>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <span class="footer-logo">Neko AI</span>
+    © 2026 Neko AI — All Rights Reserved<br/>
+    This website is intended for adults 18+ only.<br/>
+    The Roblox game follows all Roblox Terms of Service.
+  </footer>
+
+</div><!-- end #main -->
+
+<script>
+  // ── Age Gate ──
+  function enterSite() {
+    const gate = document.getElementById('age-gate');
+    const main = document.getElementById('main');
+    gate.style.transition = 'opacity 0.5s ease';
+    gate.style.opacity = '0';
+    setTimeout(() => {
+      gate.style.display = 'none';
+      main.style.display = 'block';
+      main.style.animation = 'fadeIn 0.6s ease';
+      initReveal();
+    }, 500);
+    // Remember choice for session
+    sessionStorage.setItem('age-verified', 'true');
+  }
+
+  function leaveSite() {
+    window.location.href = 'https://www.google.com';
+  }
+
+  // Check if already verified this session
+  window.addEventListener('load', () => {
+    if (sessionStorage.getItem('age-verified') === 'true') {
+      document.getElementById('age-gate').style.display = 'none';
+      document.getElementById('main').style.display = 'block';
+      initReveal();
+    }
+  });
+
+  // ── Scroll Reveal ──
+  function initReveal() {
+    const els = document.querySelectorAll('.reveal');
+    const obs = new IntersectionObserver((entries) => {
+      entries.forEach((e, i) => {
+        if (e.isIntersecting) {
+          setTimeout(() => e.target.classList.add('visible'), i * 80);
+          obs.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.1 });
+    els.forEach(el => obs.observe(el));
+  }
+
+  // ── Smooth scroll for anchor links ──
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      e.preventDefault();
+      const target = document.querySelector(a.getAttribute('href'));
+      if (target) target.scrollIntoView({ behavior: 'smooth' });
+    });
+  });
+</script>
+</body>
+</html>
